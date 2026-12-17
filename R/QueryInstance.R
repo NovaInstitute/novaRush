@@ -107,7 +107,8 @@ QueryInstance <- R6::R6Class("QueryInstance",
         stop("privateKey must be provided in either the transaction or the config")
       }
 
-      input <- toJSON(self$query, auto_unbox = T, pretty = F)
+      input <- toJSON(self$query, auto_unbox = T, pretty = F,
+                      digits = .json_digits)
       signedQuery <- flureeCrypto:::serialize_jws(as.character(input), key)
 
       self$signedQuery <- signedQuery

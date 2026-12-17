@@ -99,7 +99,8 @@ TransactionInstance <- R6::R6Class("TransactionInstance",
         stop("privateKey must be provided in either the transaction or the config")
       }
 
-      input <- toJSON(self$transaction, auto_unbox = TRUE, pretty = FALSE)
+      input <- toJSON(self$transaction, auto_unbox = TRUE, pretty = FALSE,
+                      digits = .json_digits)
       signedTransaction <- flureeCrypto:::serialize_jws(as.character(input), key)
 
       self$signedTransaction <- signedTransaction

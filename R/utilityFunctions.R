@@ -138,6 +138,12 @@ deep_merge <- function(x, y) {
   x
 }
 
+# jsonlite::toJSON() rounds numbers to four decimals unless told otherwise, and
+# its "maximum precision" (digits = NA) is 15 significant digits, which still
+# changes most doubles. 17 significant digits is the fewest that returns every
+# double unchanged, so a value read back from the ledger equals the one sent.
+.json_digits <- I(17)
+
 #' getDefaultToJSONargs
 #' 
 #' @description
@@ -159,7 +165,8 @@ getDefaultToJSONargs <- function(pretty = FALSE) {
       factor = "string", 
       complex = "list", 
       null = "list", 
-      na = "null"))
+      na = "null", 
+      digits = .json_digits))
 }
 
 #' getDefaultFromJSONargs
