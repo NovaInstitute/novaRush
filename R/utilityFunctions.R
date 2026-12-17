@@ -141,8 +141,18 @@ deep_merge <- function(x, y) {
 # jsonlite::toJSON() rounds numbers to four decimals unless told otherwise, and
 # its "maximum precision" (digits = NA) is 15 significant digits, which still
 # changes most doubles. 17 significant digits is the fewest that returns every
-# double unchanged, so a value read back from the ledger equals the one sent.
+# double unchanged, so the value Fluree receives is the one R holds.
 .json_digits <- I(17)
+
+# The same rule for numbers written into query text (filters, thresholds),
+# where format() and paste() would keep only 7 or 15 significant digits.
+# Whole numbers are written plainly so an integer filter stays an integer.
+number_literal <- function(x) {
+  if (is.integer(x) || (is.finite(x) && x == trunc(x))) {
+    return(format(x, scientific = FALSE, trim = TRUE))
+  }
+  sprintf("%.17g", x)
+}
 
 #' getDefaultToJSONargs
 #' 

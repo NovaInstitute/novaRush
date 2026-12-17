@@ -62,6 +62,17 @@ test_that("a query sends numeric literals at full precision", {
   )
 })
 
+test_that("filters and thresholds carry numbers at full precision", {
+  expect_identical(novaRush:::filter_literal(33.9710038), "33.971003799999998")
+  expect_identical(as.numeric(novaRush:::filter_literal(1 / 3)), 1 / 3)
+  expect_identical(novaRush:::filter_literal(30), "30")
+  expect_identical(novaRush:::filter_literal(30L), "30")
+  expect_identical(novaRush:::filter_literal(1e6), "1000000")
+  expect_identical(novaRush:::filter_literal(0.75), "0.75")
+  expect_identical(novaRush:::filter_literal("a"), "\"a\"")
+  expect_identical(novaRush:::filter_literal(TRUE), "true")
+})
+
 test_that("live Fluree returns the doubles it was sent", {
   skip_if_no_live_fluree()
   config <- live_fluree_config()
@@ -72,16 +83,32 @@ test_that("live Fluree returns the doubles it was sent", {
     gsub("[^0-9]", "", format(Sys.time(), "%Y%m%dT%H%M%OS6", tz = "UTC")),
     "-", Sys.getpid()
   )
-  sent <- 33.9710038
   db$insert(list("@graph" = list(list(
     "@id" = entity_iri,
-    "https://data.nova.org/test/schema/measured" = list(
-      "@value" = sent, "@type" = "http://www.w3.org/2001/XMLSchema#double"
-    )
+    "https://data.nova.org/test/schema/measured" = precision_values
   ))))$send()
   result <- db$sparql(sprintf(
     "SELECT ?v WHERE { <%s> <https://data.nova.org/test/schema/measured> ?v }",
     entity_iri
   ))$send()
-  expect_identical(as.numeric(result$results$bindings[[1]]$v$value), sent)
+  returned <- sort(vapply(
+    result$results$bindings, function(b) as.numeric(b$v$value), numeric(1)
+  ))
+  # Not expect_identical: Fluree 4.2.1 itself returns some doubles one unit in
+  # the last place away from what it was sent. Rounding on our side would be
+  # an error of 1e-5 or more.
+  expect_equal(returned, sort(precision_values), tolerance = 1e-15)
+
+  matches <- function(value) {
+    length(db$query(list(
+      select = list("?v"),
+      where = list(
+        list("@id" = entity_iri,
+             "https://data.nova.org/test/schema/measured" = "?v"),
+        list("filter", sprintf("(= ?v %s)", novaRush:::filter_literal(value)))
+      )
+    ))$send())
+  }
+  expect_identical(matches(33.9710038), 1L)
+  expect_identical(matches(74), 1L)
 })
