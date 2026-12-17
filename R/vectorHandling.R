@@ -204,7 +204,7 @@ vectorSimilarityQuery <- function(vector_property, query_vector,
     }
     operator <- if (identical(function_name, "euclideanDistance")) "<=" else ">="
     patterns <- c(patterns, list(list(
-      "filter", paste0("(", operator, " ?score ", threshold, ")")
+      "filter", paste0("(", operator, " ?score ", number_literal(threshold), ")")
     )))
   }
   result <- list(

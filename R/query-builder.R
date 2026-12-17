@@ -428,7 +428,7 @@ translate_filter <- function(e) {
 filter_literal <- function(x) {
   if (is.character(x)) return(paste0("\"", gsub('"', '\\\\"', x), "\""))
   if (is.logical(x))   return(if (isTRUE(x)) "true" else "false")
-  format(x, scientific = FALSE)
+  number_literal(x)
 }
 
 # (in ?age [30 50]) - a bracketed list literal, which is what Fluree requires

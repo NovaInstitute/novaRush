@@ -66,7 +66,8 @@ createBody <- function(ledger = NULL,
 
   # combine key-value pairs
   combined_json <- c(context_json, ledger_json, content_json)
-  json_output <- toJSON(combined_json, pretty = TRUE, auto_unbox = TRUE)
+  json_output <- toJSON(combined_json, pretty = TRUE, auto_unbox = TRUE,
+                        digits = .json_digits)
 
   return(json_output)
 }
